@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Item;
 use App\Models\ItemStock;
-use App\Models\Rack;
 use App\Models\Location;
+use App\Models\Rack;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -19,13 +19,13 @@ class StockController extends Controller
         // AMBIL LOKASI
         $locations = Location::whereIn('code', [
             'GUDANG',
-            'BENGKEL'
+            'BENGKEL',
         ])->get()->keyBy('code');
 
         $gudang = $locations->get('GUDANG');
         $bengkel = $locations->get('BENGKEL');
 
-        if (!$gudang || !$bengkel) {
+        if (! $gudang || ! $bengkel) {
             return redirect()
                 ->route('gudang.dashboard')
                 ->with('error', 'Data lokasi Gudang dan Area Bengkel belum lengkap.');
@@ -34,7 +34,7 @@ class StockController extends Controller
         // QUERY BARANG
         $query = Item::with([
             'stocks.location',
-            'stocks.rack'
+            'stocks.rack',
         ]);
 
         // PENCARIAN
@@ -144,13 +144,13 @@ class StockController extends Controller
         // Barang yang memiliki minimal satu lokasi dengan stok nol
         $zeroStockItems = Item::whereHas('stocks', function ($q) use ($gudang) {
             $q->where('location_id', $gudang->id)
-            ->where('quantity', 0);
+                ->where('quantity', 0);
         })
-        ->orWhereHas('stocks', function ($q) use ($bengkel) {
-            $q->where('location_id', $bengkel->id)
-            ->where('quantity', 0);
-        })
-        ->count();
+            ->orWhereHas('stocks', function ($q) use ($bengkel) {
+                $q->where('location_id', $bengkel->id)
+                    ->where('quantity', 0);
+            })
+            ->count();
 
         // FILTER KONDISI
         $condition = $request->input('condition');
@@ -182,7 +182,7 @@ class StockController extends Controller
         $racks = Rack::with('location')
             ->whereIn('location_id', [
                 $gudang->id,
-                $bengkel->id
+                $bengkel->id,
             ])
             ->orderBy('code')
             ->get();
@@ -200,7 +200,6 @@ class StockController extends Controller
         ));
     }
 
-
     /**
      * DETAIL STOK BARANG
      */
@@ -209,7 +208,7 @@ class StockController extends Controller
         $item->load([
             'stocks.location',
             'stocks.rack',
-            'vehicleTypes'
+            'vehicleTypes',
         ]);
 
         $totalStock = $item->stocks->sum('quantity');

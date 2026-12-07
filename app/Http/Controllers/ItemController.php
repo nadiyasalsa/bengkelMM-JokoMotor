@@ -3,16 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\Item;
-use App\Models\Rack;
-use App\Models\Location;
 use App\Models\ItemStock;
+use App\Models\Location;
+use App\Models\Rack;
 use App\Models\VehicleType;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class ItemController extends Controller
 {
@@ -23,21 +22,20 @@ class ItemController extends Controller
     {
         $locations = Location::whereIn('code', [
             'GUDANG',
-            'BENGKEL'
+            'BENGKEL',
         ])->get()->keyBy('code');
 
         if (
-            !$locations->has('GUDANG') ||
-            !$locations->has('BENGKEL')
+            ! $locations->has('GUDANG') ||
+            ! $locations->has('BENGKEL')
         ) {
             throw ValidationException::withMessages([
-                'location' => 'Data lokasi Gudang dan Area Bengkel belum lengkap.'
+                'location' => 'Data lokasi Gudang dan Area Bengkel belum lengkap.',
             ]);
         }
 
         return $locations;
     }
-
 
     /**
      * MEMASTIKAN RAK SESUAI DENGAN LOKASI
@@ -46,7 +44,7 @@ class ItemController extends Controller
     {
         $rackFields = [
             'GUDANG' => 'rack_gudang_id',
-            'BENGKEL' => 'rack_bengkel_id'
+            'BENGKEL' => 'rack_bengkel_id',
         ];
 
         foreach ($rackFields as $locationCode => $field) {
@@ -62,15 +60,14 @@ class ItemController extends Controller
                     )
                     ->exists();
 
-                if (!$valid) {
+                if (! $valid) {
                     throw ValidationException::withMessages([
-                        $field => 'Rak tidak sesuai dengan lokasi penyimpanan.'
+                        $field => 'Rak tidak sesuai dengan lokasi penyimpanan.',
                     ]);
                 }
             }
         }
     }
-
 
     /**
      * DAFTAR MASTER DATA BARANG
@@ -86,11 +83,11 @@ class ItemController extends Controller
         $query = Item::with([
             'stocks.location',
             'stocks.rack',
-            'vehicleTypes'
+            'vehicleTypes',
         ]);
 
         // PENCARIAN
-        if (!empty($filters['search'])) {
+        if (! empty($filters['search'])) {
 
             $search = $filters['search'];
 
@@ -104,7 +101,7 @@ class ItemController extends Controller
         }
 
         // FILTER RAK
-        if (!empty($filters['rack_id'])) {
+        if (! empty($filters['rack_id'])) {
 
             $query->whereHas('stocks', function ($q) use ($filters) {
                 $q->where('rack_id', $filters['rack_id']);
@@ -121,11 +118,11 @@ class ItemController extends Controller
             $allItems = $allItems->filter(function ($item) use ($condition) {
 
                 $gudang = $item->stocks->first(
-                    fn($s) => $s->location?->code === 'GUDANG'
+                    fn ($s) => $s->location?->code === 'GUDANG'
                 );
 
                 $bengkel = $item->stocks->first(
-                    fn($s) => $s->location?->code === 'BENGKEL'
+                    fn ($s) => $s->location?->code === 'BENGKEL'
                 );
 
                 $g = (int) ($gudang?->quantity ?? 0);
@@ -136,7 +133,7 @@ class ItemController extends Controller
 
                 $habis = $g === 0 && $b === 0;
 
-                $lokasiKosong = !$habis && ($g === 0 || $b === 0);
+                $lokasiKosong = ! $habis && ($g === 0 || $b === 0);
 
                 $stokMinimum =
                     ($minimumGudang > 0 && $g <= $minimumGudang)
@@ -149,9 +146,9 @@ class ItemController extends Controller
 
                     'lokasi_kosong' => $lokasiKosong,
 
-                    'minimum' => !$habis && !$lokasiKosong && $stokMinimum,
+                    'minimum' => ! $habis && ! $lokasiKosong && $stokMinimum,
 
-                    'aman' => !$habis && !$lokasiKosong && !$stokMinimum,
+                    'aman' => ! $habis && ! $lokasiKosong && ! $stokMinimum,
 
                     default => true,
                 };
@@ -169,7 +166,7 @@ class ItemController extends Controller
             $page,
             [
                 'path' => $request->url(),
-                'query' => $request->query()
+                'query' => $request->query(),
             ]
         );
 
@@ -206,7 +203,6 @@ class ItemController extends Controller
         ));
     }
 
-
     /**
      * FORM TAMBAH BARANG
      */
@@ -227,7 +223,6 @@ class ItemController extends Controller
             'racks'
         ));
     }
-
 
     /**
      * SIMPAN BARANG BARU
@@ -257,13 +252,13 @@ class ItemController extends Controller
         // AMBIL DATA LOKASI
         $locations = Location::whereIn('code', [
             'GUDANG',
-            'BENGKEL'
+            'BENGKEL',
         ])->get()->keyBy('code');
 
         if ($locations->count() !== 2) {
 
             throw ValidationException::withMessages([
-                'location' => 'Data lokasi Gudang dan Bengkel belum lengkap.'
+                'location' => 'Data lokasi Gudang dan Bengkel belum lengkap.',
             ]);
 
         }
@@ -272,13 +267,13 @@ class ItemController extends Controller
         $rackGudang = Rack::find($validated['rack_gudang_id']);
 
         if (
-            !$rackGudang ||
+            ! $rackGudang ||
             (int) $rackGudang->location_id !==
             (int) $locations['GUDANG']->id
         ) {
 
             throw ValidationException::withMessages([
-                'rack_gudang_id' => 'Pilih rak yang berada di Gudang.'
+                'rack_gudang_id' => 'Pilih rak yang berada di Gudang.',
             ]);
 
         }
@@ -287,9 +282,9 @@ class ItemController extends Controller
         $vehicleNames = collect(
             explode(',', $validated['vehicle_types'] ?? '')
         )
-            ->map(fn($name) => trim($name))
+            ->map(fn ($name) => trim($name))
             ->filter()
-            ->unique(fn($name) => mb_strtolower($name))
+            ->unique(fn ($name) => mb_strtolower($name))
             ->values();
 
         DB::transaction(function () use (
@@ -314,7 +309,6 @@ class ItemController extends Controller
 
             ]);
 
-
             // SIMPAN TIPE KENDARAAN
             $vehicleIds = $vehicleNames->map(function ($name) {
 
@@ -324,7 +318,7 @@ class ItemController extends Controller
                     [mb_strtolower($name)]
                 )->first();
 
-                if (!$vehicle) {
+                if (! $vehicle) {
 
                     // Buat kode otomatis dari nama kendaraan
                     $baseCode = Str::upper(
@@ -341,7 +335,7 @@ class ItemController extends Controller
                     // Pastikan kode tidak duplikat
                     while (VehicleType::where('code', $code)->exists()) {
 
-                        $code = $baseCode . '-' . $counter;
+                        $code = $baseCode.'-'.$counter;
 
                         $counter++;
 
@@ -358,7 +352,6 @@ class ItemController extends Controller
 
             })->all();
 
-
             // STOK GUDANG
             $item->stocks()->create([
 
@@ -368,11 +361,9 @@ class ItemController extends Controller
 
                 'quantity' => 0,
 
-                'minimum_stock' =>
-                    $validated['minimum_stock_gudang'],
+                'minimum_stock' => $validated['minimum_stock_gudang'],
 
             ]);
-
 
             // STOK AREA BENGKEL
             $item->stocks()->create([
@@ -394,7 +385,6 @@ class ItemController extends Controller
             ->with('success', 'Data barang berhasil ditambahkan.');
 
     }
-
 
     /**
      * HAPUS BARANG SECARA AMAN

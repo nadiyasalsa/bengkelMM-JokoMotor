@@ -12,13 +12,12 @@ class RoleMiddleware
         Request $request,
         Closure $next,
         string ...$roles
-    ): Response
-    {
-        if (!$request->user()) {
+    ): Response {
+        if (! $request->user()) {
             return redirect()->route('login');
         }
 
-        if (!in_array($request->user()->role, $roles, true)) {
+        if (! in_array($request->user()->role, $roles, true)) {
             abort(403, 'Anda tidak memiliki hak akses.');
         }
 

@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Rack;
 use App\Models\Location;
+use App\Models\Rack;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class RackController extends Controller
 {
@@ -52,7 +52,7 @@ class RackController extends Controller
         // DATA LOKASI
         $locations = Location::whereIn('code', [
             'GUDANG',
-            'BENGKEL'
+            'BENGKEL',
         ])->orderBy('name')->get();
 
         // RINGKASAN
@@ -85,17 +85,15 @@ class RackController extends Controller
         ));
     }
 
-
     /**
      * MEMBUKA MODAL TAMBAH RAK
      */
     public function create()
     {
         return redirect()->route('gudang.rak.index', [
-            'modal' => 'create'
+            'modal' => 'create',
         ]);
     }
-
 
     /**
      * MENYIMPAN RAK BARU
@@ -116,7 +114,7 @@ class RackController extends Controller
                 Rule::exists('locations', 'id')->where(
                     fn ($q) => $q->whereIn('code', [
                         'GUDANG',
-                        'BENGKEL'
+                        'BENGKEL',
                     ])
                 ),
             ],
@@ -135,12 +133,12 @@ class RackController extends Controller
             'name' => [
                 'required',
                 'string',
-                'max:100'
+                'max:100',
             ],
 
             'description' => [
                 'nullable',
-                'string'
+                'string',
             ],
 
         ], [
@@ -158,17 +156,15 @@ class RackController extends Controller
             ->with('success', 'Rak berhasil ditambahkan.');
     }
 
-
     /**
      * MEMBUKA MODAL UBAH RAK
      */
     public function edit(Rack $rack)
     {
         return redirect()->route('gudang.rak.index', [
-            'edit' => $rack->id
+            'edit' => $rack->id,
         ]);
     }
-
 
     /**
      * MEMPERBARUI DATA RAK
@@ -188,7 +184,7 @@ class RackController extends Controller
                 Rule::exists('locations', 'id')->where(
                     fn ($q) => $q->whereIn('code', [
                         'GUDANG',
-                        'BENGKEL'
+                        'BENGKEL',
                     ])
                 ),
             ],
@@ -208,12 +204,12 @@ class RackController extends Controller
             'name' => [
                 'required',
                 'string',
-                'max:100'
+                'max:100',
             ],
 
             'description' => [
                 'nullable',
-                'string'
+                'string',
             ],
 
         ], [
@@ -229,7 +225,7 @@ class RackController extends Controller
             && $rack->itemStocks()->exists()
         ) {
             throw ValidationException::withMessages([
-                'location_id' => 'Lokasi rak tidak dapat diubah karena sudah terhubung dengan data stok barang.'
+                'location_id' => 'Lokasi rak tidak dapat diubah karena sudah terhubung dengan data stok barang.',
             ]);
         }
 
@@ -239,7 +235,6 @@ class RackController extends Controller
             ->route('gudang.rak.index')
             ->with('success', 'Data rak berhasil diperbarui.');
     }
-
 
     /**
      * MENGHAPUS RAK
@@ -263,7 +258,7 @@ class RackController extends Controller
                 ->route('gudang.rak.index')
                 ->with('success', 'Rak berhasil dihapus.');
 
-        } catch (\Illuminate\Database\QueryException $e) {
+        } catch (QueryException $e) {
 
             return redirect()
                 ->route('gudang.rak.index')

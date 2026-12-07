@@ -10,17 +10,13 @@ class LoginController extends Controller
     {
         return match (Auth::user()->role) {
 
-            'admin_gudang' =>
-                redirect('/dashboard/admin-gudang'),
+            'admin_gudang' => redirect('/dashboard/admin-gudang'),
 
-            'admin_bengkel' =>
-                redirect('/dashboard/admin-bengkel'),
+            'admin_bengkel' => redirect('/dashboard/admin-bengkel'),
 
-            'owner' =>
-                redirect('/dashboard/owner'),
+            'owner' => redirect('/dashboard/owner'),
 
-            default =>
-                abort(403, 'Anda tidak memiliki hak akses.'),
+            default => abort(403, 'Anda tidak memiliki hak akses.'),
 
         };
     }
