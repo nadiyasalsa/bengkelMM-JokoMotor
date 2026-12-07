@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
+class VehicleType extends Model
+{
+    protected $fillable = [
+        'code',
+        'name',
+    ];
+
+    public function items(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Item::class,
+            'item_vehicle_type'
+        );
+    }
+}
